@@ -1,0 +1,39 @@
+{
+  "name": "views",
+  "version": "0.1.0",
+  "description": "Memory > Map, Planets, Map 3D and Graph 3D: the four views of the document universe on the /map?view= shell. They read core's /api/map, /api/map3d and /api/graph.",
+  "entry": "./index.ts",
+  "tier": "standard",
+  "sdk": "^0.2.0",
+  "host": { "needs": [] },
+  "depends": ["viz-data"],
+  "hooks": ["nodeColor"],
+  "pages": [
+    { "path": "/map?view=map", "bundle": "map.page.mjs", "css": "map.page.css" },
+    { "path": "/map?view=planets", "bundle": "planets.page.mjs", "css": "planets.page.css" },
+    { "path": "/planets", "bundle": "planets.page.mjs", "css": "planets.page.css" },
+    { "path": "/map?view=map3d", "mjs": "map3d.mjs" },
+    { "path": "/map?view=graph3d", "mjs": "graph3d.mjs" }
+  ],
+  "ui": ["views-three.mjs"],
+  "menu": [
+    { "section": "memory", "label": "Map", "path": "/map", "order": 10 },
+    { "section": "memory", "label": "Planets", "path": "/map?view=planets", "also": ["/planets"], "order": 20 },
+    { "section": "memory", "label": "Map 3D", "path": "/map?view=map3d", "order": 30 },
+    { "section": "memory", "label": "Graph 3D", "path": "/map?view=graph3d", "order": 40 }
+  ],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "mapEnabled": { "type": "boolean", "default": true, "description": "show the Map view (globes per project)" },
+      "planetsEnabled": { "type": "boolean", "default": true, "description": "show the Planets view (documents orbit their project star)" },
+      "map3dEnabled": { "type": "boolean", "default": true, "description": "show the Map 3D view (every document as a point)" },
+      "graph3dEnabled": { "type": "boolean", "default": true, "description": "show the Graph 3D view (documents around their first concept)" },
+      "map3dSpread": { "type": "number", "default": 8, "minimum": 1, "maximum": 40, "description": "Map 3D: how far apart the points sit" },
+      "map3dLimit": { "type": "number", "default": 5000, "minimum": 100, "maximum": 20000, "description": "Map 3D: documents to draw" },
+      "map3dSpin": { "type": "number", "default": 0.0008, "minimum": 0, "maximum": 0.02, "description": "Map 3D: turn per frame, 0 stops it" },
+      "graph3dRadius": { "type": "number", "default": 5, "minimum": 1, "maximum": 30, "description": "Graph 3D: size of the concept sphere" },
+      "graph3dSpin": { "type": "number", "default": 0.0015, "minimum": 0, "maximum": 0.02, "description": "Graph 3D: turn per frame, 0 stops it" }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+/*
+ * The utilities the two React views use, built by Tailwind from this repo's sources (scripts/build.ts) with the
+ * Studio's own colour tokens (frontend/src/index.css @theme): the Studio's CSS holds only the classes its own
+ * sources use, so a bundle ships its own (docs/design/plugin-sdk.md, Styles). `theme(reference)` keeps the tokens
+ * out of the output as variables of ours: the Studio defines them, and each use falls back to the value below.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) theme(reference);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme reference {
+  --color-bg-primary: #0a0a0f;
+  --color-bg-secondary: #0f0f1a;
+  --color-bg-card: #0f0f14;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-subtle: rgba(255, 255, 255, 0.04);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
+  --color-accent: #64b5f6;
+  --color-accent-hover: #42a5f5;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-text-primary: #e0e0e0;
+  --color-text-secondary: #a8a8a8;
+  --color-text-muted: #8c8c8c;
+}
+
+/* The scene's height: the viewport minus the header, the scene bar and the footer (shared-ui SCENE_HEIGHT). */
+.views-scene-h {
+  height: calc(100dvh - var(--app-header-h, 100px) - var(--scene-bar-h, 0px) - var(--app-footer-h, 0px));
+}
+
+/* Proximity labels on the Map (imperatively managed), and its search-pulse dot: both from the Studio's index.css. */
+.proximity-label {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 1), 0 1px 3px rgba(0, 0, 0, 0.9);
+  transition: opacity 0.15s ease-out;
+  pointer-events: none;
+  letter-spacing: 0.3px;
+}
+
+@keyframes search-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+.animate-search-pulse {
+  animation: search-pulse 1s infinite;
+}
