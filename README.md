@@ -56,3 +56,5 @@ ARRA_CORE=<arra-oracle-v3 checkout> just test   # plus the comparisons with core
 ```
 
 `just proof` seeds a throwaway database and installs the plugin at its real URLs for a browser check on a spare port (see `scripts/proof/`; `--proof-paths` moves the pages to `/views-proof/*` for a core that still has the views built in).
+
+Versioning: CalVer `yy.m.d-alpha.HMM`, `just calver` to bump.

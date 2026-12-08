@@ -1,6 +1,6 @@
 {
   "name": "arra-views",
-  "version": "0.1.0",
+  "version": "26.12.8-alpha.1436",
   "private": true,
   "type": "module",
   "description": "The four Memory views of arra Studio (Map, Planets, Map 3D, Graph 3D) as one plugin.",

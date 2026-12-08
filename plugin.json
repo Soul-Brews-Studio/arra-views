@@ -1,6 +1,6 @@
 {
   "name": "views",
-  "version": "0.1.0",
+  "version": "26.12.8-alpha.1436",
   "description": "Memory > Map, Planets, Map 3D and Graph 3D: the four views of the document universe on the /map?view= shell. They read core's /api/map, /api/map3d and /api/graph.",
   "entry": "./index.ts",
   "tier": "standard",
