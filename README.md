@@ -41,7 +41,8 @@ A plugin that `extends: "views"` can fill `nodeColor(item, earlier)` on the Map 
 - The data API is core's (`viz-data`); with it off the views draw a fallback or nothing.
 - The two React views are prebuilt ESM bundles (`bun scripts/build.ts`), committed: React, the router and `@arra/ui` come from the Studio, three.js is bundled once into `views-three.mjs` (530 kB, shared by both). Sizes: Map 31 kB, Planets 55 kB (gzip 11 and 21 kB), stylesheets 14 and 20 kB.
 - Planets draws with `knowledge-map-3d`, patched exactly as core patches it (`patches/`): without the patch the scene opens zoomed in.
-- `PHASE-B.md` lists what core removes once this plugin is installed everywhere.
+- Core dropped its own copies of these views in #3144 (phase B) and rewrites the saved `plugin_state` and `studio_nav` ids of the four old plugins (`map`, `planets`, `map3d`, `graph3d`) to `views` once, at server start (`src/catalog/migrate-views.ts`; backup row `views_migration_backup`). A child plugin with `"extends": "map3d"` or `"graph3d"` now extends `views`.
+- Each view has a switch in the settings (`mapEnabled`, `planetsEnabled`, `map3dEnabled`, `graph3dEnabled`); `/map` opens the first view that is on.
 
 ## Development
 
@@ -51,7 +52,7 @@ bun install
 just check        # types, scene modules, plugin.json
 just build        # rebuild the committed bundles
 bun test --isolate tests/                       # the repo's own tests
-ARRA_CORE=<arra-oracle-v3 checkout> just test   # plus the comparisons with core's code
+ARRA_CORE=<arra-oracle-v3 checkout> just test   # plus the comparisons with core's code (read from git at the commit the views were ported from)
 ```
 
-`just proof` seeds a throwaway database and installs the plugin at `/views-proof/*` paths for a browser check on a spare port (see `scripts/proof/`).
+`just proof` seeds a throwaway database and installs the plugin at its real URLs for a browser check on a spare port (see `scripts/proof/`; `--proof-paths` moves the pages to `/views-proof/*` for a core that still has the views built in).

@@ -18,8 +18,10 @@ const proof: Record<string, string> = {
   '/map?view=map3d': '/views-proof/map3d', '/map?view=graph3d': '/views-proof/graph3d', '/map': '/views-proof/map',
 };
 const move = (p: string) => proof[p] ?? p;
-manifest.pages = manifest.pages.map((page: { path: string }) => ({ ...page, path: move(page.path) }));
-manifest.menu = manifest.menu.map((item: { path: string; also?: string[] }) => ({ ...item, path: move(item.path), also: undefined }));
+if (process.argv.includes('--proof-paths')) {
+  manifest.pages = manifest.pages.map((page: { path: string }) => ({ ...page, path: move(page.path) }));
+  manifest.menu = manifest.menu.map((item: { path: string; also?: string[] }) => ({ ...item, path: move(item.path), also: undefined }));
+}
 
 const files = [...manifest.pages.flatMap((p: { mjs?: string; bundle?: string; css?: string }) => [p.mjs, p.bundle, p.css]), ...manifest.ui, 'index.ts'];
 for (const f of new Set(files.filter(Boolean) as string[])) copyFileSync(join(root, f), join(dest, f));

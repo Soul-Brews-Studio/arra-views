@@ -2,9 +2,9 @@
 // labels, framing, performance). Without the patch the scene opens zoomed in on a nebula (found in the browser proof), so
 // this repo carries the same patch and a test holds it equal to core's.
 import { describe, expect, test } from 'bun:test';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { core, hasCore, read, root } from './helpers.ts';
+import { coreList, coreText, hasCore, read, root } from './helpers.ts';
 
 const pkg = JSON.parse(read('package.json'));
 const KEY = 'knowledge-map-3d@github:Bombbaza/Multi-Planet-System-Knowledge-Map-3D#4dfd12d';
@@ -24,10 +24,10 @@ describe('the knowledge-map-3d patch', () => {
   });
 });
 
-describe.skipIf(!hasCore)('against core', () => {
+describe.skipIf(!hasCore)('against core at the commit the patch came from', () => {
   test('the patch file is core\'s, byte for byte, and core pins the same commit', () => {
-    const name = readdirSync(join(core, 'patches')).find((f) => f.startsWith('knowledge-map-3d@'))!;
-    expect(readFileSync(join(core, 'patches', name), 'utf8')).toBe(read(`patches/${name}`));
-    expect(JSON.parse(readFileSync(join(core, 'package.json'), 'utf8')).patchedDependencies).toHaveProperty([KEY]);
+    const name = coreList('patches').find((f) => f.startsWith('knowledge-map-3d@'))!;
+    expect(coreText(`patches/${name}`)).toBe(read(`patches/${name}`));
+    expect(JSON.parse(coreText('package.json')).patchedDependencies).toHaveProperty([KEY]);
   });
 });

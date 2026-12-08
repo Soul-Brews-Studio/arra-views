@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { core, hasCore, manifest, read, root } from './helpers.ts';
+import { core, corePath, hasCore, hasCoreTree, manifest, read, root } from './helpers.ts';
 
 const UI_FILE = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(mjs|js|wasm|json|png|webp|jpg|svg|css)$/;
 const files = (): string[] => [
@@ -47,16 +47,16 @@ describe('plugin.json', () => {
 });
 
 const run = hasCore ? describe : describe.skip;
-run('against core at the same commit', () => {
+run('against core at the commit the views were ported from', () => {
   test('menu entries equal core builtin: label, path, also, order', async () => {
-    const { BUILTIN_PLUGINS } = await import(join(core, 'src/catalog/builtin.ts'));
+    const { BUILTIN_PLUGINS } = await import(corePath('src/catalog/builtin.ts'));
     const menu = (BUILTIN_PLUGINS as Array<{ name: string; menu?: unknown[] }>).filter((p) => ['map', 'planets', 'map3d', 'graph3d'].includes(p.name)).flatMap((p) => p.menu ?? []);
     const mine = manifest.menu.map(({ section, label, path, also, order }: Record<string, unknown>) => ({ section, label, path, ...(also ? { also } : {}), order }));
     expect(mine).toEqual(menu as never);
   });
 
   test('settings: map3d and graph3d keep their ranges and defaults (the keys gain a view prefix: both had "spin")', async () => {
-    const { BUILTIN_PLUGINS } = await import(join(core, 'src/catalog/builtin.ts'));
+    const { BUILTIN_PLUGINS } = await import(corePath('src/catalog/builtin.ts'));
     const cfg = (name: string) => (BUILTIN_PLUGINS as Array<{ name: string; config?: Record<string, { default: number; minimum: number; maximum: number; description: string }> }>).find((p) => p.name === name)!.config!;
     const props = manifest.configSchema.properties;
     for (const [view, plugin] of [['map3d', 'map3d'], ['graph3d', 'graph3d']] as const) {
@@ -67,7 +67,8 @@ run('against core at the same commit', () => {
     }
   });
 
-  test("core's loader reads it: readInstalled gives the pages, hooks, depends and ui it declares", async () => {
+  // The loader is core as it is now (the checkout), not the old commit: it is the code that reads this manifest today.
+  test.skipIf(!hasCoreTree)("core's loader reads it: readInstalled gives the pages, hooks, depends and ui it declares", async () => {
     const { readInstalled } = await import(join(core, 'src/catalog/installed.ts'));
     const got = readInstalled(root);
     expect(got).not.toBeNull();

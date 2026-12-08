@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import * as THREE from 'three';
-import { core, hasCore, root } from './helpers.ts';
+import { corePath, hasCore, root } from './helpers.ts';
 
 type Instance = { tick?: () => void; dispose?: () => void };
 type Mod = { default: { name: string; hookPoints?: string[]; mount(ctx: Record<string, unknown>): Instance } };
@@ -129,7 +129,7 @@ describe('graph3d.mjs', () => {
 });
 
 const run = hasCore ? describe : describe.skip;
-run('against core frontend/public/plugins at the same commit', () => {
+run('against core frontend/public/plugins at the commit they were ported from', () => {
   const settings = {
     map3d: [{ spread: 6, limit: 900, spin: 0.01 }, { map3dSpread: 6, map3dLimit: 900, map3dSpin: 0.01 }],
     graph3d: [{ radius: 9, spin: 0.02 }, { graph3dRadius: 9, graph3dSpin: 0.02 }],
@@ -137,7 +137,7 @@ run('against core frontend/public/plugins at the same commit', () => {
   for (const name of ['map3d', 'graph3d'] as const) {
     test(`${name}: the same documents give the same positions and colours as core's module`, async () => {
       const mine = (await load(join(root, `${name}.mjs`))).default;
-      const theirs = (await load(join(core, `frontend/public/plugins/${name}.mjs`))).default;
+      const theirs = (await load(corePath(`frontend/public/plugins/${name}.mjs`))).default;
       const run1 = async (mod: typeof mine, options: Record<string, unknown>) => {
         let seed = 777;
         Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
