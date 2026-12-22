@@ -52,7 +52,7 @@ describe('the build', () => {
 });
 
 mock.module('@arra/ui', () => ({ useNavTo: () => () => {} }));
-const host = { plugin: 'views', fetchJson: async () => ({}), data: async () => ({}), navigate: () => {} } as unknown as ViewsHost;
+const host = { plugin: 'views', api: (path: string) => path, fetchJson: async () => ({}), data: async () => ({}), navigate: () => {} } as unknown as ViewsHost;
 (globalThis as { localStorage?: unknown }).localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };   // the Map reads its render-mode pin
 
 describe('the bundles as the Studio loads them', () => {

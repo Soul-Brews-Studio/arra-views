@@ -9,6 +9,7 @@ function recorder(answer: (path: string) => unknown = () => ({ documents: [{ id:
   const calls: string[] = [];
   const host: ViewsHost = {
     plugin: 'views',
+    api: (path) => `https://box.example${path}`,
     fetchJson: async <T,>(path: string) => { calls.push(`fetchJson ${path}`); return answer(path) as T; },
     data: async <T,>(name: string, params?: Record<string, string>) => { calls.push(`data ${name}${params ? `?${new URLSearchParams(params)}` : ''}`); return answer(name) as T; },
     navigate: () => {},
@@ -16,7 +17,8 @@ function recorder(answer: (path: string) => unknown = () => ({ documents: [{ id:
   return { host, calls };
 }
 afterEach(() => { delete (globalThis as { localStorage?: unknown }).localStorage; });
-const space = (value: string | null) => { (globalThis as { localStorage?: unknown }).localStorage = { getItem: () => value }; };
+const space = (value: string | null) => { (globalThis as { localStorage?: unknown }).localStorage = { getItem: (key: string) => (key === 'arra-space' ? value : null) }; };
+const storage = (entries: Record<string, string>) => { (globalThis as { localStorage?: unknown }).localStorage = { getItem: (key: string) => entries[key] ?? null }; };
 
 describe('createApi', () => {
   test('getMap3d asks the shared map3d dataset, with the model when there is one', async () => {
@@ -54,6 +56,21 @@ describe('createApi', () => {
       'data stats',
       'fetchJson /api/search?q=x&type=all&limit=20&mode=hybrid',
     ]);
+  });
+
+  test('a Studio that keeps a space per server: the space of the server it talks to, never the plain name or another server', async () => {
+    const plain = { 'arra-space': 'hub:plain', 'arra-space@https://other.example': 'hub:other' };
+    for (const [entries, want] of [
+      [{ ...plain, 'arra-server-keys': 'done', 'arra-space@https://box.example': 'hub:box' }, 'data stats?space=hub%3Abox'],
+      [{ ...plain, 'arra-server-keys': 'done' }, 'data stats'],
+      [{ ...plain, 'arra-server-keys': 'closing' }, 'data stats'],
+      [plain, 'data stats?space=hub%3Aplain'],
+    ] as const) {
+      storage(entries);
+      const { host, calls } = recorder();
+      await createApi(host).getStats();
+      expect(calls).toEqual([want]);
+    }
   });
 
   test('search passes the type, limit, mode and model as core did (the Map asks for 50 hybrid)', async () => {

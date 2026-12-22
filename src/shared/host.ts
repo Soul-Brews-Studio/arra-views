@@ -4,6 +4,8 @@
  */
 export interface ViewsHost {
   plugin: string;
+  /** `/api/...` on the server this Studio is connected to. */
+  api(path: string): string;
   fetchJson<T = unknown>(path: string, init?: RequestInit): Promise<T>;
   data<T = unknown>(name: 'map3d' | 'oracles' | 'stats' | 'metrics' | 'search', params?: Record<string, string>): Promise<T>;
   navigate(path: string): void;

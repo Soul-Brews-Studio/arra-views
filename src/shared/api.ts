@@ -25,13 +25,14 @@ export function createApi(host: ViewsHost): ViewsApi {
       return data;
     },
     getStats() {
-      const space = getSpace();
+      const space = getSpace(host);
       return host.data<Stats>('stats', space !== 'all' ? { space } : undefined);
     },
     getOracles: () => host.data<OraclesResponse>('oracles'),
     search(query, type = 'all', limit = 20, mode = 'hybrid', model) {
       const params = new URLSearchParams({ q: query, type, limit: String(limit), mode });
-      if (getSpace() !== 'all') params.set('space', getSpace());
+      const space = getSpace(host);
+      if (space !== 'all') params.set('space', space);
       if (model) params.set('model', model);
       return host.fetchJson<SearchResult>(`/api/search?${params}`);
     },
